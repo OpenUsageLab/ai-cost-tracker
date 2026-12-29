@@ -1,16 +1,55 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Cost Tracker • OpenUsageLab</title>
+<meta name="theme-color" content="#14243a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI Costs">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#19283c;font:15px/1.5 system-ui}main,header>div{max-width:1100px;margin:auto;padding:0 22px}header{background:#14243a;color:white}header>div,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header>div{height:68px}header b{font-size:19px;letter-spacing:-.6px}header b:before{content:"◫";color:#68e5ca;margin-right:10px;font-size:24px}header span{color:#a9dfd6;font-size:13px}main{padding-bottom:60px}h1{font-size:34px;letter-spacing:-1.4px;margin:32px 0 0}h2{font-size:18px;margin:0}p{margin:3px 0 15px;color:#576779}button,input,select,.upload{font:inherit;padding:9px 14px;background:white;border:1px solid #ced6df;color:inherit;border-radius:8px;max-width:100%}button,.upload{cursor:pointer;font-weight:600;font-size:14px}button:hover,.upload:hover{border-color:#098171}.primary{background:#087667;color:white;border-color:#087667}.cards,.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}section,article,dialog{background:white;border:1px solid #dee4eb;border-radius:14px;padding:22px;box-shadow:0 2px 4px #23355005}article{color:#536479}strong{display:block;color:#172841;font-size:30px;font-weight:600;letter-spacing:-1px;overflow-wrap:anywhere}article:first-child{background:#103f41;color:#b8e7df}article:first-child strong{color:white}section{margin-bottom:18px}.track{height:10px;border-radius:6px;background:#edf1f5;margin:7px 0;overflow:hidden}.bar{height:100%;background:#19a28d;border-radius:6px}.row{margin-top:17px;overflow-wrap:anywhere}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:13px 9px;border-bottom:1px solid #edf0f4}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}th,small{color:#617389;font-size:13px}td button{padding:4px 9px;font-size:12px}dialog{width:min(490px,94%)}dialog::backdrop{background:#10203377}.fields{grid-template-columns:1fr 1fr}label{font-size:14px}input{width:100%;margin-top:4px}#month{width:auto}#notice{color:#985017}output{font-weight:600}.upload:focus-within{outline:2px solid teal}.upload input{position:absolute;opacity:0;width:1px;height:1px}footer{margin:20px 0} @media(max-width:660px){.cards{grid-template-columns:1fr;gap:8px}article{display:flex;align-items:center;justify-content:space-between;gap:8px}strong{font-size:23px}section,article{padding:15px}h1{font-size:29px}.fields{gap:10px}header span{font-size:12px}}
 a{color:#08675c}#planner{background:#fff;border-top:4px solid #139b85}.params{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.params input{display:block;background:#f7fafb;font-weight:600}#forecast{font-size:24px;font-weight:650;color:#08675c}.result{margin-top:16px;border-top:1px solid #dee4eb;padding-top:12px}td button+button{margin-left:5px}article{min-width:0}article:first-child strong{color:white}button:disabled{opacity:.55;cursor:default} @media(max-width:800px){.params{grid-template-columns:1fr 1fr}.params label:last-child{grid-column:span 2}}
+#install{background:#253b54;color:white;border:1px solid #587089}
+header b:before{content:none}header b{display:flex;align-items:center;gap:8px}
+header svg{width:28px;height:28px}#connection{font-size:13px;color:#536479}
+dialog{max-height:90dvh;overflow:auto}dialog h3{font-size:16px;margin:16px 0 3px}
+input:invalid:not(:focus){border-color:#bc452c}
+@media(display-mode:standalone){#install{display:none}}
+@media(max-width:660px){
+ main,header>div{padding-inline:14px}main{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+ header>div{height:60px}header b{font-size:16px}header span{display:none}
+ input,select{font-size:16px;padding:10px 8px;min-width:0}
+ button,td button,.upload{min-height:44px}td button{font-size:14px;padding:6px 14px}
+ .params,.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .params label,.fields label{font-size:13px;min-width:0}
+ h1{margin-top:20px;font-size:27px}h2{font-size:17px}#forecast{font-size:22px}
+ .cards{margin:14px 0}article{font-size:14px}article strong{font-size:21px}
+ #month{max-width:54%}#add{padding-inline:10px}
+ .scroll{overflow:visible}table,tbody,tr{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{padding:12px 0;border-bottom:1px solid #dee4eb}
+ tbody td,tbody td:first-child,tbody td:nth-child(2){display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right;white-space:normal;overflow-wrap:anywhere;padding:4px 0;border:none}
+ tbody td[data-label]:before{content:attr(data-label);color:#536479;font-size:13px;white-space:nowrap}
+ tbody td:last-child:not([data-label]){justify-content:flex-end}
+ tbody td:nth-child(6){font-weight:700;color:#08675c}
+}
 </style>
 <meta name="description" content="Calculate monthly AI API costs from token counts and custom prices. Compare estimates with your budget and track spending locally.">
-<header><div><b>OpenUsageLab</b><span>● &nbsp; Local only</span></div></header>
+<header><div><b><svg viewBox="0 0 32 32" aria-hidden="true" stroke-width="6" stroke-linecap="round"><path stroke="#34ac9c" d="M6 24V18"/><path stroke="#62e5c8" d="M16 24V12"/><path stroke="#f6fffc" d="M26 24V6"/></svg>OpenUsageLab</b><nav><span>Saved on this device</span><button id="install">Install app</button></nav></div></header>
+<dialog id="instructions" aria-labelledby="installTitle">
+<div class="line"><h2 id="installTitle">Install AI Cost Tracker</h2><button id="closeHelp">Done</button></div>
+<p>Open the <a href="https://openusagelab.github.io/ai-cost-tracker/">live tracker</a> in your browser.</p>
+<h3>iPhone</h3><p>In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if shown and tap Add.</p>
+<h3>Android</h3><p>In Chrome, tap ⋮ and choose Install and create shortcut or Add to Home screen, then Install.</p>
+<h3>Windows</h3><p>In Chrome or Edge, choose the install icon in the address bar. In Chrome you can also use ⋮ → Cast, save, and share → Install page as app.</p>
+<small>Open the installed app online once. Wait for “Ready offline” before disconnecting. Entries do not sync across devices. Export a backup before switching browsers or installing.</small>
+</dialog>
 <main>
 <div class="line"><div><h1>AI Cost Tracker</h1><p>Track estimated API costs in USD using your own rates.</p></div>
 <nav><input type="month" id="month" aria-label="Reporting month" required><button class="primary" id="add">+ Log usage</button></nav></div>
 <div id="notice" role="status"></div>
+<div id="connection" role="status"></div>
 <section id="planner">
 <div class="line"><h2>What will my workload cost?</h2><button id="reset">Reset example</button></div>
 <p>Try your own numbers. Starting values are fictional. Estimates stay separate from your log.</p>
@@ -112,7 +151,10 @@ function render(){
  }
  for(const r of s.rows){
  const tr=element(body,'tr','')
- for(const v of [r.date,r.model,num(r.input),num(r.output),r.inRate+' · '+r.outRate,money(cost(r))])element(tr,'td',v)
+ const columns=['Date','Model','Input tokens','Output tokens','Rates / 1M (in · out)','Cost']
+ for(const [i,v] of [r.date,r.model,num(r.input),num(r.output),r.inRate+' · '+r.outRate,money(cost(r))].entries()){
+  element(tr,'td',v).dataset.label=columns[i]
+ }
  if(!preview){
   const cell=element(tr,'td','')
   element(cell,'button','Edit').onclick=()=>openEntry(r)
@@ -152,4 +194,39 @@ $('upload').onchange=async e=>{
  }catch{alert('Invalid backup. No entries changed.')}
 }
 render()
+for(const input of document.querySelectorAll('input[type=number]')){
+ input.inputMode=input.step?'decimal':'numeric'
+}
+let installPrompt
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault()
+ installPrompt=event
+})
+window.addEventListener('appinstalled',()=>{$('install').hidden=true})
+if(navigator.standalone)$('install').hidden=true
+$('closeHelp').onclick=()=>$('instructions').close()
+$('install').onclick=async()=>{
+ if(installPrompt){
+  const prompt=installPrompt
+  installPrompt=null
+  try{await prompt.prompt();return}catch{}
+ }
+ $('instructions').showModal()
+}
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ const status=$('connection')
+ status.textContent='Preparing offline access…'
+ navigator.serviceWorker.register('./sw.js').then(registration=>{
+  const worker=registration.installing
+  if(worker)worker.addEventListener('statechange',()=>{
+   if(worker.state==='redundant'&&!registration.active)status.textContent='Offline setup failed. Reopen online to retry.'
+  })
+  return navigator.serviceWorker.ready
+ }).then(()=>{
+  const update=()=>{status.textContent=navigator.onLine?'Ready offline · Data stays on this device':'Offline · You can still log usage'}
+  update()
+  window.addEventListener('online',update)
+  window.addEventListener('offline',update)
+ }).catch(()=>{status.textContent='Offline access unavailable in this browser.'})
+}
 </script></html>

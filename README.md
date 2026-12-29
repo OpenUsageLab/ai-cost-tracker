@@ -8,6 +8,20 @@ Replace the examples with your average tokens per call and prices per million to
 
 Use the browser version or download [index.html](https://raw.githubusercontent.com/OpenUsageLab/ai-cost-tracker/main/index.html) and open it locally. No account, installation or API key required. The app sends no usage records or analytics. GitHub hosts the web version and receives normal web requests. The web and downloaded versions have separate storage.
 
+## Install on Windows, iPhone or Android
+
+Open [AI Cost Tracker](https://openusagelab.github.io/ai-cost-tracker/) in a regular browser tab. Select **Install app** for the browser prompt or instructions.
+
+| Device | Installation |
+| --- | --- |
+| Windows | In Chrome or Edge, use the install icon in the address bar. Chrome also offers **Cast, save, and share → Install page as app**. |
+| iPhone | In Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if shown, then **Add**. |
+| Android | In Chrome, choose **⋮ → Install and create shortcut** or **Add to Home screen**, then **Install**. |
+
+Launch online once and wait for **Ready offline**. The calculator, history and backups then work offline. GitHub feedback requires a connection. Data does not sync. To move entries, export JSON from your old browser, transfer the file privately and import it in the new app. Import replaces all existing entries after confirmation.
+
+For self-hosting, serve index.html, manifest.webmanifest, sw.js and all three PNGs together over HTTPS or localhost. The single downloaded HTML file still runs without installation. Change the cache version in sw.js when updating precached assets.
+
 ## Help test it
 
 Try one workload and tell us [in an issue](https://github.com/OpenUsageLab/ai-cost-tracker/issues/new) what decision you were making and what was confusing or missing. Please use fictional numbers and omit API keys, invoices and private data.
