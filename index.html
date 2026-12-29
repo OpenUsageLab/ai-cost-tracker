@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Cost Tracker • OpenUsageLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#19283c;font:15px/1.5 system-ui}main,header>div{max-width:1100px;margin:auto;padding:0 22px}header{background:#14243a;color:white}header>div,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header>div{height:68px}header b{font-size:19px;letter-spacing:-.6px}header b:before{content:"◫";color:#68e5ca;margin-right:10px;font-size:24px}header span{color:#a9dfd6;font-size:13px}main{padding-bottom:60px}h1{font-size:34px;letter-spacing:-1.4px;margin:32px 0 0}h2{font-size:18px;margin:0}p{margin:3px 0 15px;color:#576779}button,input,select,.upload{font:inherit;padding:9px 14px;background:white;border:1px solid #ced6df;color:inherit;border-radius:8px;max-width:100%}button,.upload{cursor:pointer;font-weight:600;font-size:14px}button:hover,.upload:hover{border-color:#098171}.primary{background:#087667;color:white;border-color:#087667}.cards,.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}section,article,dialog{background:white;border:1px solid #dee4eb;border-radius:14px;padding:22px;box-shadow:0 2px 4px #23355005}article{color:#536479}strong{display:block;color:#172841;font-size:30px;font-weight:600;letter-spacing:-1px;overflow-wrap:anywhere}article:first-child{background:#103f41;color:#b8e7df}article:first-child strong{color:white}section{margin-bottom:18px}.track{height:10px;border-radius:6px;background:#edf1f5;margin:7px 0;overflow:hidden}.bar{height:100%;background:#19a28d;border-radius:6px}.row{margin-top:17px;overflow-wrap:anywhere}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:13px 9px;border-bottom:1px solid #edf0f4}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}th,small{color:#617389;font-size:13px}td button{padding:4px 9px;font-size:12px}dialog{width:min(490px,94%)}dialog::backdrop{background:#10203377}.fields{grid-template-columns:1fr 1fr}label{font-size:14px}input{width:100%;margin-top:4px}#month{width:auto}#notice{color:#985017}output{font-weight:600}.upload:focus-within{outline:2px solid teal}.upload input{position:absolute;opacity:0;width:1px;height:1px}footer{margin:20px 0} @media(max-width:660px){.cards{grid-template-columns:1fr;gap:8px}article{display:flex;align-items:center;justify-content:space-between;gap:8px}strong{font-size:23px}section,article{padding:15px}h1{font-size:29px}.fields{gap:10px}header span{font-size:12px}}
+</style>
+<header><div><b>OpenUsageLab</b><span>● &nbsp; Local only</span></div></header>
+<main>
+<div class="line"><div><h1>AI Cost Tracker</h1><p>Track estimated API costs in USD using your own rates.</p></div>
+<nav><input type="month" id="month" aria-label="Reporting month" required><button class="primary" id="add">+ Log usage</button></nav></div>
+<div id="notice" role="status"></div>
+<div class="cards"><article>Monthly spend<strong id="total"></strong></article><article>Input tokens<strong id="tin"></strong></article><article>Output tokens<strong id="tout"></strong></article></div>
+<section><div class="line"><h2>Spend by model</h2><button id="demo">Preview sample data</button></div><div id="chart"></div></section>
+<section><div class="line"><h2>Usage history</h2><small id="count"></small></div><div class="scroll"><table><thead><tr><th>Date</th><th>Model</th><th>Input</th><th>Output</th><th>Rates / 1M (in · out)</th><th>Cost</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer class="line"><nav><button id="download">Export JSON</button><label class="upload">Import JSON<input type="file" id="upload" accept=".json"></label></nav><small>Backups include all months. Export before clearing browser data.</small></footer>
+</main>
+<dialog id="modal"><form id="log"><h2>Log usage</h2><p>Use the rates shown on your provider's bill.</p>
+<div class="fields">
+<label>Date<input name="date" type="date" required></label><label>Model<input name="model" maxlength="80" placeholder="Model name" required></label>
+<label>Input tokens<input name="input" type="number" min="0" max="1000000000000" required></label><label>Output tokens<input name="output" type="number" min="0" max="1000000000000" required></label>
+<label>Input $ / 1M<input name="inRate" type="number" step="any" min="0" max="1000000" required></label><label>Output $ / 1M<input name="outRate" type="number" step="any" min="0" max="1000000" required></label>
+</div><div class="line"><output id="estimate"></output><nav><button type="button" id="cancel">Cancel</button><button class="primary">Save entry</button></nav></div></form></dialog>
+<script id="core">
+function validate(r){
+ if(!r||typeof r.model!=='string'||!r.model.trim()||r.model.length>80||typeof r.date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date)throw Error('Invalid model or date')
+ for(const k of ['input','output','inRate','outRate']){
+ const n=r[k],rate=k.endsWith('Rate')
+ if(!Number.isFinite(n)||n<0||(rate?n>1e6:!Number.isInteger(n)||n>1e12))throw Error('Invalid tokens or rate')
+ }
+ const {date,model,input,output,inRate,outRate}=r
+ return {date,model:model.trim(),input,output,inRate,outRate}
+}
+function cost(r){return (r.input*r.inRate+r.output*r.outRate)/1e6}
+function summary(data,month){
+ const rows=data.filter(r=>r.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date))
+ const models=new Map()
+ let total=0,input=0,output=0
+ for(const r of rows){total+=cost(r);input+=r.input;output+=r.output;models.set(r.model,(models.get(r.model)||0)+cost(r))}
+ return {rows,total,input,output,models:[...models].sort((a,b)=>b[1]-a[1])}
+}
+</script>
+<script>
+const $=id=>document.getElementById(id),key='openusagelab.v1',month=$('month'),form=$('log')
+const now=new Date(),today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+month.value=today.slice(0,7)
+const money=n=>n>0&&n<.000001?'<$0.000001':n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:6})
+const num=n=>n.toLocaleString('en-US')
+let data=[],preview=false,locked=false
+try{data=JSON.parse(localStorage.getItem(key)||'[]').map(validate)}catch{locked=true;$('notice').textContent='Storage unavailable or unreadable. Saving is disabled to protect existing records.'}
+function save(next){
+ if(locked)return false
+ try{localStorage.setItem(key,JSON.stringify(next));data=next;render();return true}
+ catch{alert('Storage unavailable or full. Changes were not saved.');return false}
+}
+function element(parent,tag,value,cls){
+ const e=document.createElement(tag);e.textContent=value;e.className=cls||'';parent.append(e);return e
+}
+function render(){
+ const sample=[['Atlas',800000,120000,3,12],['Cedar',500000,80000,2,8],['Lumen',300000,90000,1,4]].map(([model,input,output,inRate,outRate],i)=>({model,input,output,inRate,outRate,date:month.value+'-0'+(i+1)}))
+ const s=summary(preview?sample:data,month.value)
+ $('demo').textContent=preview?'Exit sample data':'Preview sample data'
+ if(!locked)$('notice').textContent=preview?'Sample data only. These fictional entries are never saved.':''
+ $('add').disabled=$('upload').disabled=preview||locked
+ $('download').disabled=preview||!data.length
+ $('total').textContent=money(s.total);$('tin').textContent=num(s.input);$('tout').textContent=num(s.output)
+ $('count').textContent=s.rows.length+' entries'
+ const chart=$('chart'),body=$('rows');chart.replaceChildren();body.replaceChildren()
+ if(!s.rows.length)element(chart,'p','No usage logged for this month. Add an entry or preview the sample data.','row')
+ for(const [model,amount] of s.models){
+ const line=element(chart,'div','','line row')
+ element(line,'span',model);element(line,'b',money(amount))
+ element(element(chart,'div','','track'),'div','','bar').style.width=(s.total?100*amount/s.total:0)+'%'
+ }
+ for(const r of s.rows){
+ const tr=element(body,'tr','')
+ for(const v of [r.date,r.model,num(r.input),num(r.output),r.inRate+' · '+r.outRate,money(cost(r))])element(tr,'td',v)
+ if(!preview)element(element(tr,'td',''),'button','Delete').onclick=()=>{if(confirm('Delete this entry for '+r.model+'?'))save(data.filter(x=>x!==r))}
+ }
+}
+month.onchange=()=>{if(!month.value)month.value=today.slice(0,7);render()}
+$('demo').onclick=()=>{preview=!preview;render()}
+$('add').onclick=()=>{form.reset();form.elements.date.value=today.startsWith(month.value)?today:month.value+'-01';$('estimate').textContent='';$('modal').showModal()}
+$('cancel').onclick=()=>$('modal').close()
+function entry(){const r=Object.fromEntries(new FormData(form));for(const k of ['input','output','inRate','outRate'])r[k]=Number(r[k]);return r}
+form.oninput=()=>{$('estimate').textContent=money(cost(entry()))}
+form.onsubmit=e=>{
+ e.preventDefault()
+ try{const r=validate(entry());if(save([...data,r])){month.value=r.date.slice(0,7);render();$('modal').close()}}catch(err){alert(err.message)}
+}
+$('download').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='usage-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('upload').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ try{const next=JSON.parse(await file.text()).map(validate)
+ if(next.length&&confirm('Replace all '+data.length+' entries with '+next.length+' imported entries across all months?'))save(next)
+ }catch{alert('Invalid backup. No entries changed.')}
+}
+render()
+</script></html>
